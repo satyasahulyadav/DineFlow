@@ -1,0 +1,33 @@
+import express from 'express';
+import mongoose from 'mongoose';
+import cors from 'cors';
+import dotenv from 'dotenv';
+import authRoutes from './routes/auth.js';
+import menuRoutes from './routes/menu.js';
+import tableRoutes from './routes/tables.js';
+import reservationRoutes from './routes/reservations.js';
+import orderRoutes from './routes/orders.js';
+import platformRoutes from './routes/platform.js';
+import restaurantRoutes from './routes/restaurants.js';
+import inventoryRoutes from './routes/inventory.js';
+import invoiceRoutes from './routes/invoices.js';
+import paymentRoutes from './routes/payments.js';
+dotenv.config();
+const app = express();
+app.use(cors({ origin: process.env.FRONTEND_URL || 'http://localhost:5173' }));
+app.use(express.json());
+app.get('/api/health', (_req,res)=>res.json({status:'ok',app:'DineFlow'}));
+app.use('/api/auth',authRoutes);
+app.use('/api/menu',menuRoutes);
+app.use('/api/tables',tableRoutes);
+app.use('/api/reservations',reservationRoutes);
+app.use('/api/orders',orderRoutes);
+app.use('/api/platform',platformRoutes);
+app.use('/api/restaurants',restaurantRoutes);
+app.use('/api/inventory',inventoryRoutes);
+app.use('/api/invoices',invoiceRoutes);
+app.use('/api/payments',paymentRoutes);
+const port=process.env.PORT||5000;
+mongoose.connect(process.env.MONGO_URI)
+ .then(()=>app.listen(port,()=>console.log(`DineFlow API running on ${port}`)))
+ .catch(err=>{console.error('MongoDB connection failed:',err.message);process.exit(1);});
